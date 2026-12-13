@@ -291,6 +291,44 @@ Ecosystem Growth: Backed by a rapidly growing library of pre-built community and
 ### When to Skip MCP
   * If you are building a single application that only needs to call a couple of known local APIs or CLI commands, writing a direct integration or executing standard CLI tools can be lighter and simpler than setting up an MCP server infrastructure
 
+## How does MCP solves the problem of lack of tool discovery problem arising from direct tool use?
+* MCP solves the lack of dynamic tool discovery by decoupling the AI application from the tool definitions through a standardized runtime handshake, eliminating the need to hardcode schemas or redeploy your agent whenever external APIs change. 
+
+* In traditional direct tool use, your application code acts as a rigid adapter. With the Model Context Protocol (MCP), your application acts as a generic client that learns what tools exist and how to call them on the fly. [1, 2, 3]
+
+
+### 1. The Direct Tool Use Bottleneck (Tight Coupling)
+When you wire tools directly into an LLM application (e.g., via standard OpenAI/Anthropic function calling):
+
+* **Static definitions:** You must explicitly write JSON schemas, parameter descriptions, and wrapper functions inside your agent's codebase.
+* **Fragile deployments:** If a downstream service adds a new parameter, renames a field, or launches a new endpoint, your agent's hardcoded schema breaks. You must edit your application code, run tests, and trigger a full CI/CD redeployment just to reflect that upstream change.
+* **N×M integration problem:** If you have 5 AI applications and 10 internal tools, you have to maintain 50 custom glue-code integrations.
+ 
+
+### 2. How MCP Solves It (Runtime Decoupling)
+MCP introduces a standardized JSON-RPC layer between the MCP Host/Client (your AI app) and the MCP Server (a lightweight wrapper around your tool or database):
+* **Initialization & Handshake:** When your AI application starts up or opens a session, the MCP client connects to configured MCP servers.
+* **Dynamic Discovery (tools/list):** Instead of reading hardcoded schemas from your app's source code, the client sends a standardized tools/list request to the MCP server. The server responds with a live manifest of its available tools, natural-language descriptions, and input JSON schemas.
+* **Dynamic Prompt Injection:** The host application takes that live manifest and injects the tool definitions into the LLM's context window (or indexes them for on-demand search if the catalog is large).
+* **Standardized Execution (tools/call):** When the LLM decides to use a tool, the MCP client forwards the structured arguments via a generic tools/call payload. The MCP server handles the actual execution and returns the result.
+
+
+### Side-by-Side Comparison
+
+| Dimension |	Direct Tool | Use	MCP Solution|
+|---|---|---|
+|Where schemas live	| Hardcoded inside the AI application codebase	| Hosted externally on the MCP Server|
+|Adding a new tool	| Edit app code, update prompt setup, redeploy app	| Register tool on MCP server; client discovers it automatically|
+|Updating a schema	| Breaks app until code is updated and redeployed	| Server updates its manifest; client pulls new schema on next session|
+|Ownership boundary	| AI team maintains wrappers for every external | API	Tool/domain teams own their MCP server; AI team owns the client|
+
+### Practical Example: Updating a Database Tool
+Imagine an internal Postgres MCP server exposes a query_sales tool:
+
+* **Without MCP:** If the data team adds a mandatory region filter to the query logic, your agent will fail with validation errors until you modify your agent's Python/TypeScript function definitions and redeploy.
+* **With MCP:** The data team updates the schema on their MCP server. The next time your agent initiates a session (or receives a notifications/tools/list_changed event from the server), your MCP client automatically fetches the updated JSON schema containing the region parameter—with **zero code changes or redeployments** on the AI application side.
+
+
 ### References:
 * [Introducing the Model Context Protocol - Anthropic release news](https://www.anthropic.com/news/model-context-protocol)
 * [What is it? - Anthropic](https://modelcontextprotocol.io/docs/getting-started/intro)
