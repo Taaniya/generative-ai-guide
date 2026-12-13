@@ -12,10 +12,20 @@
 9. [How to build stateful experience with stateless agentic app for production?](#how-to-build-stateful-experience-with-stateless-agentic-app-for-production)
 10. [Stateful vs stateless AI agents](#stateless-vs-stateful-ai-agents)
 11. [What is MCP?](#what-is-mcp)
-12. [When to use Managed API vs Open Source LLMs?](#when-to-use-managed-api-vs-open-source-llms)
+    * [Architecture](#architecture)
+    * [The key participants in the MCP architecture](#the-key-participants-in-the-mcp-architecture-are)
+    * [What Problem Direct Tool Use Fails to Solve](#what-problem-direct-tool-use-fails-to-solve)
+    * [Key Advantages of MCP](#key-advantages-of-mcp)
+    * [When to Skip MCP](#when-to-skip-mcp)
+    * [How does MCP solves the problem of lack of tool discovery problem arising from direct tool use?](#how-does-mcp-solves-the-problem-of-lack-of-tool-discovery-problem-arising-from-direct-tool-use)
+      * [The Direct Tool Use Bottleneck (Tight Coupling)](#1-the-direct-tool-use-bottleneck-tight-coupling)
+      * [How MCP Solves It (Runtime Decoupling)](#2-how-mcp-solves-it-runtime-decoupling)
+      * [Side-by-Side Comparison](#side-by-side-comparison)
+      * [Practical Example: Updating a Database Tool](#practical-example-updating-a-database-tool)
+13. [When to use Managed API vs Open Source LLMs?](#when-to-use-managed-api-vs-open-source-llms)
     * [The Modern Alternative: The Hybrid Approach](#the-modern-alternative-the-hybrid-approach)
     * [Key data governance areas to consider to make the right choice](#key-data-governance-areas-to-consider-to-make-the-right-choice)
-13. [What is PII redaction?](#what-is-pii-redaction)
+14. [What is PII redaction?](#what-is-pii-redaction)
 
 ## AI agents
 An agent is an autonomous software system that can perceive its environment, makes independent decisions through reasoning, takes actions using tools / APIs in multiple steps in loop to achieve a goal.
